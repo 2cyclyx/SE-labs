@@ -110,6 +110,10 @@ class RegistrationService:
                 user.user_id, "CANCEL_REGISTRATION", "REGISTRATION", reg_id
             )
 
+    def my_registration(self, user: User, session_id: int) -> Registration | None:
+        """当前用户在某场次的有效报名，没有则返回 None。"""
+        return self._registrations.find_active(user.user_id, session_id)  # type: ignore[arg-type]
+
     def my_registrations(self, user: User) -> list[RegistrationView]:
         """我的报名记录，附带场次、活动与票种信息。"""
         views = []

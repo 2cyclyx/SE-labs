@@ -25,12 +25,8 @@ def seed_demo(context: AppContext) -> bool:
     other = _ensure_participant(context, "13800138001", "李四")
     now = datetime.now()
 
-    _, lecture_session, normal_ticket = _build_lecture(
-        context, organizer, admin, now
-    )
-    context.registrations.register(
-        participant, lecture_session.session_id, normal_ticket.ticket_type_id, "demo-lecture-1"
-    )
+    # 讲座不预置报名：演示时由参与者自行报名，用于展示"报名成功"
+    lecture_session = _build_lecture(context, organizer, admin, now)
 
     verifier_record = context.verifiers.invite(
         organizer, lecture_session.session_id, "王敏", "13200000000"
@@ -81,7 +77,7 @@ def _build_lecture(context: AppContext, organizer, admin, now: datetime):
             reg_deadline=now + timedelta(days=7, hours=2),
         ),
     )
-    normal = context.activities.add_ticket_type(
+    context.activities.add_ticket_type(
         organizer, session.session_id, TicketSpec("普通票", 0, 150)
     )
     context.activities.add_ticket_type(
@@ -89,7 +85,7 @@ def _build_lecture(context: AppContext, organizer, admin, now: datetime):
     )
     context.activities.submit_audit(organizer, activity.activity_id)
     context.activities.audit(admin, activity.activity_id, True)
-    return activity, session, normal
+    return session
 
 
 def _build_sold_out_drama(context, organizer, admin, participant, other, *, now):

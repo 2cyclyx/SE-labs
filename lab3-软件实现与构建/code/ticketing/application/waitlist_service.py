@@ -161,6 +161,10 @@ class WaitlistService:
             self.notify_head(entry.session_id)
         return len(overdue)
 
+    def my_entry(self, user: User, session_id: int) -> WaitlistEntry | None:
+        """当前用户在某场次的候补记录，没有则返回 None。"""
+        return self._waitlists.find_waiting(user.user_id, session_id)  # type: ignore[arg-type]
+
     def my_waitlist(self, user: User) -> list[WaitlistView]:
         """我的候补记录及当前排位。"""
         views = []

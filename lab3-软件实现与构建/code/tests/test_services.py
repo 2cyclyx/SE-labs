@@ -251,6 +251,7 @@ def test_register_success_creates_notification(world):
     registration = register(world, world.participant, session_id, ticket_id)
 
     assert registration.status is RegistrationStatus.CONFIRMED
+    assert world.registrations.my_registration(world.participant, session_id) is not None
     assert world.notifications.list_for_user(world.participant.user_id)
 
 
@@ -310,6 +311,7 @@ def test_cancel_notifies_waitlist_head(world):
 
     world.registrations.cancel(world.participant, first.reg_id)
 
+    assert world.waitlists.my_entry(other, session_id) is not None
     loaded = world.waitlists_repo.get(entry.wait_id)
     assert loaded.notified_at is not None
     assert loaded.confirm_deadline == NOW + timedelta(hours=1)

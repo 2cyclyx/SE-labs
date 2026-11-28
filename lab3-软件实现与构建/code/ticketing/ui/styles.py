@@ -28,6 +28,11 @@ QPushButton#primary {
     color: #FFFFFF;
 }
 QPushButton#primary:hover { background: #1E4FD8; }
+QPushButton#primary:disabled {
+    background: #C7D4F8;
+    border-color: #C7D4F8;
+    color: #FFFFFF;
+}
 QPushButton#danger { color: #EF4444; border-color: #FCA5A5; }
 
 QLineEdit, QComboBox, QDateTimeEdit, QSpinBox, QTextEdit, QPlainTextEdit {

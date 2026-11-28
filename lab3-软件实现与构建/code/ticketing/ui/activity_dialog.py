@@ -23,6 +23,7 @@ from ticketing.ui.widgets import (
     show_error,
     show_info,
     status_label,
+    REGISTRATION_STATUS_LABELS,
     SESSION_STATUS_LABELS,
 )
 
@@ -125,11 +126,23 @@ class ActivityDialog(QDialog):  # pylint: disable=too-many-instance-attributes
                 ticket_view.ticket.ticket_type_id,
             )
         state = status_label(SESSION_STATUS_LABELS, view.session.status)
-        self._remaining.setText(
-            f"场次状态：{state}　已报名 {view.confirmed} 人　剩余 {view.remaining} 席"
-        )
-        self._register_button.setEnabled(view.remaining > 0 and view.tickets != [])
-        self._waitlist_button.setEnabled(view.remaining <= 0)
+        summary = f"场次状态：{state}　已报名 {view.confirmed} 人　剩余 {view.remaining} 席"
+        session_id = view.session.session_id
+        mine = self._context.registrations.my_registration(self._user, session_id)
+        waiting = self._context.waitlists.my_entry(self._user, session_id)
+
+        if mine is not None:
+            summary += f"　｜　你已报名（{status_label(REGISTRATION_STATUS_LABELS, mine.status)}）"
+            self._register_button.setEnabled(False)
+            self._waitlist_button.setEnabled(False)
+        elif waiting is not None:
+            summary += "　｜　你已在候补队列"
+            self._register_button.setEnabled(False)
+            self._waitlist_button.setEnabled(False)
+        else:
+            self._register_button.setEnabled(view.remaining > 0 and view.tickets != [])
+            self._waitlist_button.setEnabled(view.remaining <= 0)
+        self._remaining.setText(summary)
 
     def _current_ticket_id(self) -> int | None:
         data = self._ticket_box.currentData()
