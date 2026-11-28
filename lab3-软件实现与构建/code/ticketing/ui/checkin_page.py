@@ -31,7 +31,7 @@ class CheckInPage(QWidget):
         super().__init__()
         self._context = context
         self._user = user
-        self._sessions = []
+        self._options = []
 
         title = QLabel("现场核销")
         title.setObjectName("PageTitle")
@@ -71,11 +71,14 @@ class CheckInPage(QWidget):
 
     def reload(self) -> None:
         """重新加载授权场次。"""
-        self._sessions = self._context.checkin.authorized_sessions(self._user)
+        self._options = self._context.checkin.authorized_sessions(self._user)
         self._session_box.clear()
-        for session in self._sessions:
+        for option in self._options:
+            session = option.session
             self._session_box.addItem(
-                f"{fmt_time(session.start_time)}　{session.venue}", session.session_id
+                f"{option.activity.title}　{session.start_time:%m-%d %H:%M}"
+                f"　{session.venue}",
+                session.session_id,
             )
         self._reload_roster()
 

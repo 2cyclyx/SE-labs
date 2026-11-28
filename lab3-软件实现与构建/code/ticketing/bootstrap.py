@@ -114,6 +114,7 @@ def build_context(  # pylint: disable=too-many-locals
     checkin_service = CheckInService(
         database=database,
         registrations=registrations,
+        activities=activities,
         sessions=sessions,
         tickets=tickets,
         users=users,
@@ -132,6 +133,7 @@ def build_context(  # pylint: disable=too-many-locals
         sessions=sessions,
         tickets=tickets,
         users=users,
+        activities=activities,
     )
     scheduler_service = SchedulerService(
         database=database,

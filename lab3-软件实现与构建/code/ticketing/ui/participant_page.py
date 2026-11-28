@@ -106,6 +106,7 @@ class ParticipantPage(QWidget):
                 ]
             )
         fill_table(self._table, rows)
+        self._table.clearSelection()
         self._visible = visible
 
     def _open_detail(self) -> None:

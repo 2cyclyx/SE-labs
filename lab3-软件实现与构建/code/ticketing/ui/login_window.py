@@ -168,13 +168,6 @@ class LoginWindow(QWidget):
         invite_button = QPushButton("激活检票邀请")
         invite_button.clicked.connect(self._accept_invite)
 
-        hint = QLabel(
-            "首次运行可用管理员账号 13900000000 / admin123 登录，"
-            "由管理员开通组织者账号。"
-        )
-        hint.setObjectName("PageHint")
-        hint.setWordWrap(True)
-
         inner.addWidget(title)
         inner.addWidget(subtitle)
         inner.addSpacing(10)
@@ -184,8 +177,6 @@ class LoginWindow(QWidget):
         inner.addWidget(login_button)
         inner.addWidget(register_button)
         inner.addWidget(invite_button)
-        inner.addSpacing(6)
-        inner.addWidget(hint)
 
         wrapper = QWidget()
         outer = QVBoxLayout(wrapper)

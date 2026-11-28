@@ -7,10 +7,17 @@ from datetime import datetime
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QAbstractItemView,
+    QApplication,
+    QDialog,
+    QHBoxLayout,
     QHeaderView,
+    QLabel,
+    QLineEdit,
     QMessageBox,
+    QPushButton,
     QTableWidget,
     QTableWidgetItem,
+    QVBoxLayout,
     QWidget,
 )
 
@@ -29,9 +36,18 @@ def fmt_time(value: datetime | None) -> str:
     return value.strftime("%Y-%m-%d %H:%M")
 
 
+class SelectableTable(QTableWidget):
+    """点击行外空白处会取消选中，便于重新选择同一行。"""
+
+    def mousePressEvent(self, event) -> None:  # noqa: N802 - Qt 命名
+        if not self.indexAt(event.pos()).isValid():
+            self.clearSelection()
+        super().mousePressEvent(event)
+
+
 def make_table(headers: list[str]) -> QTableWidget:
     """创建只读、整行选择的表格。"""
-    table = QTableWidget(0, len(headers))
+    table = SelectableTable(0, len(headers))
     table.setHorizontalHeaderLabels(headers)
     table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
     table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
@@ -121,3 +137,42 @@ VERIFIER_STATUS_LABELS = {
     "ACTIVE": "已激活",
     "EXPIRED": "已失效",
 }
+
+
+class CheckInCodeDialog(QDialog):
+    """展示签到码，支持选中与一键复制。"""
+
+    def __init__(self, code: str, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setWindowTitle("签到码")
+        self.setMinimumWidth(430)
+
+        self._code = QLineEdit(code)
+        self._code.setReadOnly(True)
+        self._code.setStyleSheet('font-family: "Consolas", monospace; font-size: 15px;')
+        self._code.setCursorPosition(0)
+        self._code.selectAll()
+
+        self._feedback = QLabel("可直接按 Ctrl+C 复制，或点下方按钮")
+        self._feedback.setObjectName("PageHint")
+
+        copy_button = QPushButton("复制签到码")
+        copy_button.setObjectName("primary")
+        copy_button.clicked.connect(self._copy)
+        close_button = QPushButton("关闭")
+        close_button.clicked.connect(self.accept)
+
+        buttons = QHBoxLayout()
+        buttons.addStretch(1)
+        buttons.addWidget(copy_button)
+        buttons.addWidget(close_button)
+
+        layout = QVBoxLayout(self)
+        layout.addWidget(QLabel("现场出示以下签到码："))
+        layout.addWidget(self._code)
+        layout.addWidget(self._feedback)
+        layout.addLayout(buttons)
+
+    def _copy(self) -> None:
+        QApplication.clipboard().setText(self._code.text())
+        self._feedback.setText("已复制到剪贴板")

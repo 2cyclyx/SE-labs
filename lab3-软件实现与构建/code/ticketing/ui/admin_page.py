@@ -108,6 +108,7 @@ class AdminPage(QWidget):
 
         self._table = make_table(["活动", "组织者", "提交时间"])
         self._table.itemSelectionChanged.connect(self._show_detail)
+        self._table.itemClicked.connect(self._show_detail)
 
         self._detail = QPlainTextEdit()
         self._detail.setReadOnly(True)
@@ -152,6 +153,7 @@ class AdminPage(QWidget):
                 ]
             )
         fill_table(self._table, rows)
+        self._table.clearSelection()
         self._detail.clear()
 
     def _selected(self) -> Activity | None:
@@ -163,6 +165,7 @@ class AdminPage(QWidget):
     def _show_detail(self) -> None:
         activity = self._selected()
         if activity is None:
+            self._detail.clear()
             return
         detail = self._context.activities.detail(activity.activity_id)
         lines = [activity.title, activity.description or "（无介绍）", ""]

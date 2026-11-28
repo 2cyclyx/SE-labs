@@ -25,6 +25,7 @@ from ticketing.ui.widgets import (
     show_error,
     show_info,
     status_label,
+    CheckInCodeDialog,
     REGISTRATION_STATUS_LABELS,
 )
 
@@ -135,7 +136,7 @@ class MyRegistrationsPage(QWidget):
             show_info(self, "该报名当前不可用")
             return
         code = make_checkin_code(registration.reg_id, registration.request_no)
-        show_info(self, f"现场出示以下签到码：\n\n{code}")
+        CheckInCodeDialog(code, self).exec()
 
     def _cancel_registration(self) -> None:
         index = selected_index(self._reg_table)

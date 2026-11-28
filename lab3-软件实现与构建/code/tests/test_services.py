@@ -122,6 +122,7 @@ def world(conn):  # pylint: disable=too-many-locals
     checkin_service = CheckInService(
         database=database,
         registrations=registrations_repo,
+        activities=activities_repo,
         sessions=sessions_repo,
         tickets=tickets_repo,
         users=users,
@@ -140,6 +141,7 @@ def world(conn):  # pylint: disable=too-many-locals
         sessions=sessions_repo,
         tickets=tickets_repo,
         users=users,
+        activities=activities_repo,
     )
     scheduler_service = SchedulerService(
         database=database,

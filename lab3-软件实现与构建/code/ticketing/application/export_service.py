@@ -7,6 +7,7 @@ from pathlib import Path
 
 from ticketing.domain.enums import RegistrationStatus
 from ticketing.infrastructure.repositories import (
+    ActivityRepository,
     RegistrationRepository,
     SessionRepository,
     TicketTypeRepository,
@@ -33,11 +34,13 @@ class ExportService:
         sessions: SessionRepository,
         tickets: TicketTypeRepository,
         users: UserRepository,
+        activities: ActivityRepository,
     ) -> None:
         self._registrations = registrations
         self._sessions = sessions
         self._tickets = tickets
         self._users = users
+        self._activities = activities
 
     def export_session(self, session_id: int, directory: Path) -> list[Path]:
         """导出某场次名单，返回生成的文件路径。"""
@@ -61,6 +64,10 @@ class ExportService:
                 ]
             )
 
+        activity = self._activities.get(session.activity_id)
+        title = _safe_name(activity.title if activity is not None else f"场次{session_id}")
+        stamp = session.start_time.strftime("%Y%m%d_%H%M")
+
         directory.mkdir(parents=True, exist_ok=True)
         paths = []
         batches = [
@@ -68,10 +75,15 @@ class ExportService:
             for index in range(0, len(rows), MAX_ROWS_PER_FILE)
         ] or [[]]
         for index, batch in enumerate(batches, start=1):
-            path = directory / f"场次{session_id}_名单_{index}.csv"
+            path = directory / f"{title}_{stamp}_名单_{index}.csv"
             with path.open("w", newline="", encoding="utf-8-sig") as handle:
                 writer = csv.writer(handle)
                 writer.writerow(["姓名", "手机号", "票种", "报名时间", "核销状态"])
                 writer.writerows(batch)
             paths.append(path)
         return paths
+
+
+def _safe_name(text: str) -> str:
+    """去掉文件名中不允许的字符。"""
+    return "".join("_" if char in r'\/:*?"<>|' else char for char in text).strip() or "名单"

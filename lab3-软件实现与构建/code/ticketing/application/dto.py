@@ -60,6 +60,14 @@ class WaitlistView:
 
 
 @dataclass
+class SessionOption:
+    """检票人员可核销的场次，附带活动名称用于下拉框展示。"""
+
+    session: Session
+    activity: Activity
+
+
+@dataclass
 class RosterEntry:
     """检票人员看到的本场名单一行。"""
 

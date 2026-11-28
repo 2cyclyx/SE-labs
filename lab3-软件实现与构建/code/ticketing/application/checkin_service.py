@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from ticketing.application.dto import CheckInResult, RosterEntry
+from ticketing.application.dto import CheckInResult, RosterEntry, SessionOption
 from ticketing.clock import Clock
 from ticketing.domain.errors import AlreadyCheckedIn, RuleViolation
-from ticketing.domain.session import Session
 from ticketing.domain.user import User
 from ticketing.infrastructure.database import Database
 from ticketing.infrastructure.repositories import (
+    ActivityRepository,
     RegistrationRepository,
     SessionRepository,
     TicketTypeRepository,
@@ -43,6 +43,7 @@ class CheckInService:
         *,
         database: Database,
         registrations: RegistrationRepository,
+        activities: ActivityRepository,
         sessions: SessionRepository,
         tickets: TicketTypeRepository,
         users: UserRepository,
@@ -52,6 +53,7 @@ class CheckInService:
     ) -> None:
         self._database = database
         self._registrations = registrations
+        self._activities = activities
         self._sessions = sessions
         self._tickets = tickets
         self._users = users
@@ -104,15 +106,18 @@ class CheckInService:
             )
         return entries
 
-    def authorized_sessions(self, verifier: User) -> list[Session]:
-        """当前检票人员仍有效的授权场次。"""
+    def authorized_sessions(self, verifier: User) -> list[SessionOption]:
+        """当前检票人员仍有效的授权场次，附带活动名称。"""
         now = self._clock.now()
-        sessions = []
+        options = []
         for record in self._verifiers.list_by_user(verifier.user_id):  # type: ignore[arg-type]
             session = self._sessions.get(record.session_id)
-            if session is not None and record.is_valid(now):
-                sessions.append(session)
-        return sessions
+            if session is None or not record.is_valid(now):
+                continue
+            activity = self._activities.get(session.activity_id)
+            if activity is not None:
+                options.append(SessionOption(session=session, activity=activity))
+        return options
 
     def _require_valid_verifier(self, verifier: User, session_id: int) -> None:
         record = self._verifiers.find(verifier.user_id, session_id)  # type: ignore[arg-type]

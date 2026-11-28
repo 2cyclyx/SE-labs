@@ -95,6 +95,7 @@ class OrganizerPage(QWidget):
                 for detail in self._details
             ],
         )
+        self._table.clearSelection()
 
     def _selected(self) -> ActivityDetail | None:
         index = selected_index(self._table)
