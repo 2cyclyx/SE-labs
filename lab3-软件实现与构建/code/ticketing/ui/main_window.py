@@ -49,6 +49,7 @@ class MainWindow(QMainWindow):
 
         self._tabs = QTabWidget()
         self._tabs.setDocumentMode(True)
+        self._tabs.currentChanged.connect(self._on_tab_changed)
         layout.addWidget(self._tabs, 1)
         self.setCentralWidget(central)
 
@@ -106,6 +107,13 @@ class MainWindow(QMainWindow):
                 StatisticsPage(context, context.activities.list_published),
                 "数据统计",
             )
+
+    def _on_tab_changed(self, index: int) -> None:
+        """切换页签时立即刷新，避免看到上一次加载的旧数据。"""
+        page = self._tabs.widget(index)
+        reload_page = getattr(page, "reload", None)
+        if callable(reload_page):
+            reload_page()
 
     def _tick(self) -> None:
         self._context.scheduler.tick()
