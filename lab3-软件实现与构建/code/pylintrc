@@ -1,0 +1,45 @@
+[MAIN]
+jobs = 1
+persistent = no
+
+# PySide6 是 C++ 扩展模块，需允许 pylint 内省，否则会误报 no-name-in-module
+extension-pkg-allow-list =
+    PySide6.QtCore,
+    PySide6.QtGui,
+    PySide6.QtWidgets,
+    PySide6.QtTest
+
+[MESSAGES CONTROL]
+# 只关闭对本项目没有实际约束力的提示：
+# - missing-function-docstring：公共接口已写 docstring，内部小函数不再强制
+# - duplicate-code：不同窗口的初始化代码存在合理的结构性相似
+# - too-few-public-methods：Clock、Database 这类轻量抽象本就只有一两个公共方法
+disable =
+    missing-function-docstring,
+    duplicate-code,
+    too-few-public-methods
+
+[FORMAT]
+max-line-length = 100
+indent-string = '    '
+
+[DESIGN]
+max-args = 10
+max-attributes = 10
+max-locals = 20
+max-branches = 12
+
+[REPORTS]
+output-format = text
+score = yes
+
+[TYPECHECK]
+# PySide6 的信号对象由 C++ 生成，pylint 无法推断其 .connect，需声明为生成成员
+generated-members =
+    clicked,
+    doubleClicked,
+    textChanged,
+    currentIndexChanged,
+    timeout,
+    connect,
+    disconnect

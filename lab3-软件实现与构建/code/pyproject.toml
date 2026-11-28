@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "maotuan-ticketing"
+version = "0.1.0"
+description = "活动票务与报名系统（软件工程实验三）"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "PySide6>=6.7",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "pylint>=3.0",
+    "build>=1.2",
+]
+
+[project.gui-scripts]
+maotuan-ticketing = "ticketing.main:main"
+
+[tool.setuptools.packages.find]
+include = ["ticketing*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+
+[tool.coverage.run]
+# 界面层依赖真实窗口，暂不做自动化测试；覆盖率只统计领域、应用与基础设施
+omit = [
+    "ticketing/ui/*",
+    "ticketing/main.py",
+    "ticketing/bootstrap.py",
+    "ticketing/context.py",
+    "ticketing/demo_data.py",
+]
