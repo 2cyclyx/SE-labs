@@ -106,6 +106,7 @@ package "领域模型" #F7F9FC {
     - waitId: Long
     - userId: Long
     - sessionId: Long
+    - ticketTypeId: Long
     - queueNo: int
     - status: String
     - notifiedAt: DateTime
@@ -178,7 +179,6 @@ package "状态枚举" #FFFBEA {
 
   enum RegistrationStatus {
     CONFIRMED
-    WAITING
     CHECKED_IN
     CANCELLED
     EXPIRED
