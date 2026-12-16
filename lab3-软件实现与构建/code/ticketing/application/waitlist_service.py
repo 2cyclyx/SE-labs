@@ -89,9 +89,9 @@ class WaitlistService:
             self._audit.record(user.user_id, "JOIN_WAITLIST", "WAITLIST", entry.wait_id)
         return entry
 
-    def notify_head(self, session_id: int) -> None:
-        """名额释放后通知队首。已通知过的候补不重复通知。"""
-        entry = self._waitlists.head_waiting(session_id)
+    def notify_head(self, session_id: int, ticket_type_id: int | None = None) -> None:
+        """名额释放后通知队首。已通知过的候补不重复通知；给出票种时只看该票种。"""
+        entry = self._waitlists.head_waiting(session_id, ticket_type_id)
         if entry is None or entry.confirm_deadline is not None:
             return
         now = self._clock.now()
@@ -110,8 +110,10 @@ class WaitlistService:
                 raise RuleViolation("候补记录不存在")
             if entry.status is not WaitlistStatus.WAITING:
                 raise InvalidTransition("候补记录", entry.status, "确认递补")
+            if entry.confirm_deadline is None:
+                raise RuleViolation("尚未收到递补通知")
             now = self._clock.now()
-            if entry.confirm_deadline is not None and now >= entry.confirm_deadline:
+            if now >= entry.confirm_deadline:
                 raise RuleViolation("确认已超时，名额已顺延")
 
             ticket = self._tickets.get(entry.ticket_type_id)
@@ -158,7 +160,7 @@ class WaitlistService:
                 entry.expire()
                 self._waitlists.update(entry)
                 self._audit.record(None, "EXPIRE_WAITLIST", "WAITLIST", entry.wait_id)
-            self.notify_head(entry.session_id)
+            self.notify_head(entry.session_id, entry.ticket_type_id)
         return len(overdue)
 
     def my_entry(self, user: User, session_id: int) -> WaitlistEntry | None:

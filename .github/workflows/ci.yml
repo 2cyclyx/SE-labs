@@ -1,0 +1,41 @@
+# 工作流名称：会在 GitHub Actions 页面与运行记录中显示
+name: Python CI
+
+# 触发条件：推送到 main 分支，或向 main 发起 Pull Request 时自动执行
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    # 运行环境：GitHub 托管的 Ubuntu 最新稳定版
+    runs-on: ubuntu-latest
+
+    # 项目源码位于实验三目录下，后续所有 shell 命令都在该目录执行
+    defaults:
+      run:
+        working-directory: lab3-软件实现与构建/code
+
+    steps:
+      # 第一步：检出仓库代码
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 第二步：安装 Python 运行环境（项目要求 Python >= 3.11）
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # 第三步：安装项目及其开发依赖（pytest、pytest-cov、PySide6 等）
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      # 第四步：运行全部单元测试与集成测试，并输出覆盖率
+      - name: Run tests with pytest
+        run: |
+          python -m pytest --cov=ticketing --cov-report=term-missing

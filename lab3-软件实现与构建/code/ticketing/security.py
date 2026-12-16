@@ -30,7 +30,10 @@ def verify_password(password: str, stored: str) -> bool:
     if len(parts) != 4 or parts[0] != ALGORITHM:
         return False
     _, iterations, salt, expected = parts
-    digest = hashlib.pbkdf2_hmac(
-        "sha256", password.encode("utf-8"), bytes.fromhex(salt), int(iterations)
-    )
+    try:
+        digest = hashlib.pbkdf2_hmac(
+            "sha256", password.encode("utf-8"), bytes.fromhex(salt), int(iterations)
+        )
+    except ValueError:
+        return False
     return hmac.compare_digest(digest.hex(), expected)

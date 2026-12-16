@@ -115,6 +115,8 @@ class ActivityService:
         """修改场次关键信息；已发布活动需要重新审核。"""
         session = self._owned_session(organizer, session_id)
         self._validate_session_times(spec)
+        if spec.capacity <= 0:
+            raise RuleViolation("场次容量必须大于 0")
         if spec.capacity < self._tickets.quota_sum(session_id):
             raise RuleViolation("容量不能小于各票种名额之和")
 

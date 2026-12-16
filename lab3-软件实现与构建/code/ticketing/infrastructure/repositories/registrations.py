@@ -214,14 +214,18 @@ class WaitlistRepository:
         ).fetchone()
         return int(row["n"]) + 1
 
-    def head_waiting(self, session_id: int) -> WaitlistEntry | None:
-        """队首仍在等待的候补者。"""
-        row = self._conn.execute(
-            """SELECT * FROM waitlist_entries
-               WHERE session_id = ? AND status = ?
-               ORDER BY queue_no LIMIT 1""",
-            (session_id, WaitlistStatus.WAITING.value),
-        ).fetchone()
+    def head_waiting(
+        self, session_id: int, ticket_type_id: int | None = None
+    ) -> WaitlistEntry | None:
+        """队首仍在等待的候补者；给出票种时只看该票种。"""
+        sql = """SELECT * FROM waitlist_entries
+                 WHERE session_id = ? AND status = ?"""
+        params: list[object] = [session_id, WaitlistStatus.WAITING.value]
+        if ticket_type_id is not None:
+            sql += " AND ticket_type_id = ?"
+            params.append(ticket_type_id)
+        sql += " ORDER BY queue_no LIMIT 1"
+        row = self._conn.execute(sql, params).fetchone()
         return self._to_entity(row) if row else None
 
     def list_overdue(self, now: str) -> list[WaitlistEntry]:

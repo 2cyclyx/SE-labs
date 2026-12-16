@@ -105,7 +105,9 @@ class RegistrationService:
 
             registration.cancel(now)
             self._registrations.update(registration)
-            self._waitlists.notify_head(registration.session_id)
+            self._waitlists.notify_head(
+                registration.session_id, registration.ticket_type_id
+            )
             self._audit.record(
                 user.user_id, "CANCEL_REGISTRATION", "REGISTRATION", reg_id
             )
